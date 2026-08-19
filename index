@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Sewa Kendaraan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['DM Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-card: #181a23;
+      --bg-input: #1e2030;
+      --fg: #e8e9ed;
+      --fg-muted: #8b8fa3;
+      --accent: #e8a035;
+      --accent-dim: rgba(232,160,53,0.12);
+      --accent-hover: #f0b04a;
+      --border: #2a2d3e;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Latar belakang atmosferik */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -30%; left: -10%;
+      width: 60vw; height: 60vw;
+      background: radial-gradient(circle, rgba(232,160,53,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%; right: -10%;
+      width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(52,211,153,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-container { position: relative; z-index: 1; }
+
+    /* Input styling */
+    .form-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      width: 100%;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .form-input::placeholder { color: var(--fg-muted); opacity: 0.6; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+    }
+
+    /* Tombol utama */
+    .btn-primary {
+      background: var(--accent);
+      color: #0f1117;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(232,160,53,0.3);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg-muted);
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      border-color: var(--fg-muted);
+      color: var(--fg);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Toast notifikasi */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 14px;
+      color: var(--fg);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.22,1,0.36,1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Tab styling */
+    .tab-btn {
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.25s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-btn:hover:not(.active) {
+      color: var(--fg);
+    }
+
+    /* Animasi masuk */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .fade-up-d1 { animation-delay: 0.05s; opacity: 0; }
+    .fade-up-d2 { animation-delay: 0.1s; opacity: 0; }
+    .fade-up-d3 { animation-delay: 0.15s; opacity: 0; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+    /* ============================================ */
+    /* STYLE INVOICE UNTUK CETAK                    */
+    /* ============================================ */
+    .invoice-print {
+      background: #ffffff;
+      color: #1a1a2e;
+      font-family: 'DM Sans', sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 48px;
+      border-radius: 4px;
+    }
+    .invoice-print h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 28px;
+      color: #1a1a2e;
+      margin: 0 0 4px 0;
+    }
+    .invoice-print .subtitle {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+    .invoice-print table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .invoice-print table th {
+      background: #f5f5f5;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 2px solid #ddd;
+    }
+    .invoice-print table td {
+      padding: 12px 14px;
+      font-size: 14px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+    }
+    .invoice-print table tr:last-child td { border-bottom: none; }
+    .invoice-print .total-section {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .invoice-print .total-table td {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid #eee;
+    }
+    .invoice-print .total-table tr:last-child td {
+      border-bottom: none;
+      font-weight: 800;
+      font-size: 18px;
+      color: #1a1a2e;
+      background: #f9f9f9;
+    }
+    .invoice-print .divider {
+      border: none;
+      border-top: 2px solid #1a1a2e;
+      margin: 24px 0;
+    }
+    .invoice-print .footer-note {
+      font-size: 11px;
+      color: #999;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+      line-height: 1.6;
+    }
+    .invoice-print .badge-terbayar {
+      display: inline-block;
+      background: #d4edda;
+      color: #155724;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .invoice-print .badge-belum {
+      display: inline-block;
+      background: #fff3cd;
+      color: #856404;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px 20px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+
+    @media print {
+      body { background: #fff !important; }
+      body::before, body::after { display: none !important; }
+      .app-container, .toast, .modal-overlay { display: none !important; }
+      .print-zone {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+      }
+    }
+
+    /* Select styling */
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8fa3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="fade-up" style="padding: 32px 40px 0; max-width: 1100px; margin: 0 auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+            <div style="width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <i class="fas fa-file-invoice" style="color:#0f1117;font-size:18px;"></i>
+            </div>
+            <h1 class="font-display" style="font-size:26px;font-weight:900;margin:0;letter-spacing:-0.02em;">RentInvoice</h1>
+          </div>
+          <p style="color:var(--fg-muted);font-size:13px;margin:0 0 0 52px;">Buat & cetak invoice sewa kendaraan dengan cepat</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-secondary" onclick="resetForm()"><i class="fas fa-rotate-right"></i> Reset</button>
+          <button class="btn-primary" onclick="generateInvoice()"><i class="fas fa-eye"></i> Lihat Invoice</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigasi Tab -->
+    <nav class="fade-up fade-up-d1" style="max-width:1100px;margin:24px auto 0;padding:0 40px;">
+      <div style="display:flex;border-bottom:1px solid var(--border);gap:4px;">
+        <button class="tab-btn active" data-tab="penyewa" onclick="switchTab('penyewa')">
+          <i class="fas fa-user" style="margin-right:6px;"></i>Data Penyewa
+        </button>
+        <button class="tab-btn" data-tab="kendaraan" onclick="switchTab('kendaraan')">
+          <i class="fas fa-car" style="margin-right:6px;"></i>Data Kendaraan
+        </button>
+        <button class="tab-btn" data-tab="sewa" onclick="switchTab('sewa')">
+          <i class="fas fa-calendar-days" style="margin-right:6px;"></i>Detail Sewa
+        </button>
+        <button class="tab-btn" data-tab="tambahan" onclick="switchTab('tambahan')">
+          <i class="fas fa-plus-circle" style="margin-right:6px;"></i>Biaya Tambahan
+        </button>
+      </div>
+    </nav>
+
+    <!-- Konten Form -->
+    <main style="max-width:1100px;margin:24px auto 60px;padding:0 40px;">
+
+      <!-- Tab: Data Penyewa -->
+      <section id="tab-penyewa" class="card fade-up fade-up-d2" style="margin-bottom:20px;">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 20px 0;display:flex;align-items:center;gap:10px;">
+          <span style="width:28px;height:28px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-user" style="font-size:12px;color:var(--accent);"></i>
+          </span>
+          Informasi Penyewa
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+          <div>
+            <label class="form-label">Nama Lengkap</label>
+            <input type="text" class="form-input" id="namaPenyewa" placeholder="Ahmad Fauzi">
+          </div>
+          <div>
+            <label class="form-label">Nomor KTP / Identitas</label>
+            <input type="text" class="form-input" id="noKTP" placeholder="3201xxxxxxxxxxxx01">
+          </div>
+          <div>
+            <label class="form-label">Nomor Telepon</label>
+            <input type="tel" class="form-input" id="noTelp" placeholder="0812-3456-7890">
+          </div>
+          <div style="grid-column:1/-1;">
+            <label class="form-label">Alamat Lengkap</label>
+            <input type="text" class="form-input" id="alamat" placeholder="Jl. Merdeka No. 45, Jakarta Selatan">
+          </div>
+          <div>
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="email" placeholder="ahmad@email.com">
+          </div>
+          <div>
+            <label class="form-label">Nama Perusahaan (opsional)</label>
+            <input type="text" class="form-input" id="perusahaan" placeholder="PT. Contoh Sejahtera">
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Data Kendaraan -->
+      <section id="tab-kendaraan" class="card fade-up fade-up-d2" style="margin-bottom:20px;display:none;">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 20px 0;display:flex;align-items:center;gap:10px;">
+          <span style="width:28px;height:28px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-car" style="font-size:12px;color:var(--accent);"></i>
+          </span>
+          Informasi Kendaraan
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+          <div>
+            <label class="form-label">Jenis Kendaraan</label>
+            <select class="form-input" id="jenisKendaraan">
+              <option value="">Pilih jenis...</option>
+              <option value="Mobil">Mobil</option>
+              <option value="Motor">Motor</option>
+              <option value="Minibus">Minibus</option>
+              <option value="Bus">Bus</option>
+              <option value="Pick Up">Pick Up</option>
+              <option value="Truk">Truk</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Merek / Model</label>
+            <input type="text" class="form-input" id="merekKendaraan" placeholder="Toyota Avanza 2023">
+          </div>
+          <div>
+            <label class="form-label">Nomor Polisi</label>
+            <input type="text" class="form-input" id="noPolisi" placeholder="B 1234 XYZ" style="text-transform:uppercase;">
+          </div>
+          <div>
+            <label class="form-label">Warna Kendaraan</label>
+            <input type="text" class="form-input" id="warnaKendaraan" placeholder="Hitam Metalik">
+          </div>
+          <div>
+            <label class="form-label">No. Rangka</label>
+            <input type="text" class="form-input" id="noRangka" placeholder="MHXXXXXXXXXXXXXX">
+          </div>
+          <div>
+            <label class="form-label">Kondisi Awal</label>
+            <select class="form-input" id="kondisiAwal">
+              <option value="Baik">Baik</option>
+              <option value="Ada Cacat Ringan">Ada Cacat Ringan</option>
+              <option value="Perlu Diperhatikan">Perlu Diperhatikan</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1;">
+            <label class="form-label">Catatan Kondisi</label>
+            <input type="text" class="form-input" id="catatanKondisi" placeholder="Baret kecil di bumper belakang, dll. (opsional)">
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Detail Sewa -->
+      <section id="tab-sewa" class="card fade-up fade-up-d2" style="margin-bottom:20px;display:none;">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 20px 0;display:flex;align-items:center;gap:10px;">
+          <span style="width:28px;height:28px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-calendar-days" style="font-size:12px;color:var(--accent);"></i>
+          </span>
+          Detail Sewa & Pembayaran
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+          <div>
+            <label class="form-label">Tanggal Mulai Sewa</label>
+            <input type="date" class="form-input" id="tglMulai">
+          </div>
+          <div>
+            <label class="form-label">Tanggal Selesai Sewa</label>
+            <input type="date" class="form-input" id="tglSelesai">
+          </div>
+          <div>
+            <label class="form-label">Lama Sewa (hari)</label>
+            <input type="text" class="form-input" id="lamaSewa" readonly style="color:var(--accent);font-weight:700;cursor:default;">
+          </div>
+          <div>
+            <label class="form-label">Harga Sewa / Hari (Rp)</label>
+            <input type="number" class="form-input" id="hargaHari" placeholder="350000" oninput="hitungSubtotal()">
+          </div>
+          <div>
+            <label class="form-label">Nomor Invoice</label>
+            <input type="text" class="form-input" id="noInvoice" readonly style="cursor:default;">
+          </div>
+          <div>
+            <label class="form-label">Tanggal Invoice</label>
+            <input type="date" class="form-input" id="tglInvoice">
+          </div>
+          <div>
+            <label class="form-label">Status Pembayaran</label>
+            <select class="form-input" id="statusBayar">
+              <option value="Lunas">Lunas</option>
+              <option value="Belum Lunas">Belum Lunas</option>
+              <option value="DP">DP / Uang Muka</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Metode Pembayaran</label>
+            <select class="form-input" id="metodeBayar">
+              <option value="Tunai">Tunai</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Kartu Kredit">Kartu Kredit</option>
+              <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+            </select>
+          </div>
+        </div>
+        <!-- Ringkasan kalkulasi -->
+        <div style="margin-top:24px;padding:20px;background:var(--bg-input);border-radius:12px;border:1px solid var(--border);">
+          <h3 style="font-size:13px;font-weight:700;color:var(--fg-muted);text-transform:uppercase;letter-spacing:0.08em;margin:0 0 14px 0;">Ringkasan Biaya</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;">
+            <span style="color:var(--fg-muted);">Subtotal Sewa</span>
+            <span style="text-align:right;font-weight:600;" id="displaySubtotal">Rp 0</span>
+            <span style="color:var(--fg-muted);">Biaya Tambahan</span>
+            <span style="text-align:right;font-weight:600;" id="displayTambahan">Rp 0</span>
+            <span style="color:var(--fg-muted);">Diskon</span>
+            <span style="text-align:right;font-weight:600;color:var(--danger);" id="displayDiskon">- Rp 0</span>
+            <span style="color:var(--fg-muted);">Pajak (<span id="displayPajakPct">0</span>%)</span>
+            <span style="text-align:right;font-weight:600;" id="displayPajak">Rp 0</span>
+            <hr style="grid-column:1/-1;border:none;border-top:1px solid var(--border);margin:4px 0;">
+            <span style="font-weight:800;font-size:16px;">Total</span>
+            <span style="text-align:right;font-weight:900;font-size:20px;color:var(--accent);" id="displayTotal">Rp 0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Biaya Tambahan -->
+      <section id="tab-tambahan" class="card fade-up fade-up-d2" style="margin-bottom:20px;display:none;">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 20px 0;display:flex;align-items:center;gap:10px;">
+          <span style="width:28px;height:28px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-plus-circle" style="font-size:12px;color:var(--accent);"></i>
+          </span>
+          Biaya Tambahan & Diskon
+        </h2>
+        <!-- Daftar biaya tambahan -->
+        <div id="listTambahan"></div>
+        <button class="btn-secondary" onclick="tambahBiaya()" style="margin-top:12px;">
+          <i class="fas fa-plus"></i> Tambah Item Biaya
+        </button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+          <div>
+            <label class="form-label">Diskon (Rp)</label>
+            <input type="number" class="form-input" id="diskon" placeholder="0" value="0" oninput="hitungSubtotal()">
+          </div>
+          <div>
+            <label class="form-label">Pajak (%)</label>
+            <input type="number" class="form-input" id="pajak" placeholder="0" value="0" min="0" max="100" oninput="hitungSubtotal()">
+          </div>
+          <div style="grid-column:1/-1;">
+            <label class="form-label">Catatan / Keterangan Tambahan</label>
+            <textarea class="form-input" id="catatan" rows="3" placeholder="Catatan khusus untuk penyewa, syarat ketentuan, dll." style="resize:vertical;"></textarea>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Zona cetak (tersembunyi, hanya tampil saat print) -->
+  <div class="print-zone" style="display:none;" id="printZone"></div>
+
+  <!-- Modal Preview Invoice -->
+  <div class="modal-overlay" id="modalInvoice">
+    <div style="max-width:860px;width:100%;margin:auto;">
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:16px;padding:0 8px;">
+        <button class="btn-secondary" onclick="closeModal()"><i class="fas fa-times"></i> Tutup</button>
+        <button class="btn-primary" onclick="cetakInvoice()"><i class="fas fa-print"></i> Cetak Invoice</button>
+      </div>
+      <div id="invoiceContent" style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5);max-height:80vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle" style="color:var(--success);font-size:16px;" id="toastIcon"></i>
+    <span id="toastMsg">Pesan</span>
+  </div>
+
+  <script>
+    // =============================================
+    // Inisialisasi
+    // =============================================
+    let biayaTambahanList = [];
+    let nomorUrutTambahan = 0;
+
+    // Set tanggal hari ini dan nomor invoice otomatis
+    (function init() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      document.getElementById('tglInvoice').value = todayStr;
+      document.getElementById('tglMulai').value = todayStr;
+
+      // Nomor invoice: INV-YYYYMMDD-XXXX (acak 4 digit)
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('noInvoice').value = `INV-${yyyy}${mm}${dd}-${rand}`;
+
+      // Tambah 1 biaya tambahan default (opsional, kosong)
+      // Tidak otomatis tambah, biar user klik sendiri
+    })();
+
+    // =============================================
+    // Tab Switching
+    // =============================================
+    function switchTab(tabName) {
+      // Sembunyikan semua tab
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+      // Nonaktifkan semua tombol tab
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      // Tampilkan tab yang dipilih
+      document.getElementById('tab-' + tabName).style.display = 'block';
+      // Aktifkan tombol tab
+      document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+    }
+
+    // =============================================
+    // Hitung lama sewa otomatis
+    // =============================================
+    document.getElementById('tglMulai').addEventListener('change', hitungLamaSewa);
+    document.getElementById('tglSelesai').addEventListener('change', hitungLamaSewa);
+
+    function hitungLamaSewa() {
+      const mulai = document.getElementById('tglMulai').value;
+      const selesai = document.getElementById('tglSelesai').value;
+      if (mulai && selesai) {
+        const d1 = new Date(mulai);
+        const d2 = new Date(selesai);
+        const diff = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        document.getElementById('lamaSewa').value = diff > 0 ? diff + ' hari' : '0 hari';
+      } else {
+        document.getElementById('lamaSewa').value = '';
+      }
+      hitungSubtotal();
+    }
+
+    // =============================================
+    // Biaya Tambahan - CRUD
+    // =============================================
+    function tambahBiaya() {
+      nomorUrutTambahan++;
+      const id = nomorUrutTambahan;
+      biayaTambahanList.push({ id, nama: '', jumlah: 0 });
+      renderBiayaTambahan();
+    }
+
+    function hapusBiaya(id) {
+      biayaTambahanList = biayaTambahanList.filter(b => b.id !== id);
+      renderBiayaTambahan();
+      hitungSubtotal();
+    }
+
+    function updateBiaya(id, field, value) {
+      const item = biayaTambahanList.find(b => b.id === id);
+      if (item) {
+        item[field] = field === 'jumlah' ? Number(value) || 0 : value;
+      }
+      hitungSubtotal();
+    }
+
+    function renderBiayaTambahan() {
+      const container = document.getElementById('listTambahan');
+      if (biayaTambahanList.length === 0) {
+        container.innerHTML = '<p style="color:var(--fg-muted);font-size:13px;font-style:italic;">Belum ada biaya tambahan. Klik tombol di bawah untuk menambahkan.</p>';
+        return;
+      }
+      container.innerHTML = biayaTambahanList.map(b => `
+        <div style="display:flex;gap:12px;align-items:end;margin-bottom:10px;">
+          <div style="flex:2;">
+            <label class="form-label">Nama Biaya</label>
+            <input type="text" class="form-input" value="${b.nama}" placeholder="Supir, BBM, Tol, dll." oninput="updateBiaya(${b.id},'nama',this.value)">
+          </div>
+          <div style="flex:1;">
+            <label class="form-label">Jumlah (Rp)</label>
+            <input type="number" class="form-input" value="${b.jumlah || ''}" placeholder="0" oninput="updateBiaya(${b.id},'jumlah',this.value)">
+          </div>
+          <button onclick="hapusBiaya(${b.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:10px;font-size:16px;flex-shrink:0;" title="Hapus">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Render awal (kosong)
+    renderBiayaTambahan();
+
+    // =============================================
+    // Kalkulasi Subtotal, Pajak, Total
+    // =============================================
+    function hitungSubtotal() {
+      const mulai = document.getElementById('tglMulai').value;
+      const selesai = document.getElementById('tglSelesai').value;
+      let hari = 0;
+      if (mulai && selesai) {
+        hari = Math.max(0, Math.ceil((new Date(selesai) - new Date(mulai)) / (1000 * 60 * 60 * 24)));
+      }
+      const hargaHari = Number(document.getElementById('hargaHari').value) || 0;
+      const subtotalSewa = hari * hargaHari;
+
+      const totalTambahan = biayaTambahanList.reduce((sum, b) => sum + (b.jumlah || 0), 0);
+
+      const diskon = Math.max(0, Number(document.getElementById('diskon').value) || 0);
+      const pajakPct = Math.min(100, Math.max(0, Number(document.getElementById('pajak').value) || 0));
+
+      const setelahDiskon = Math.max(0, subtotalSewa + totalTambahan - diskon);
+      const pajak = Math.round(setelahDiskon * pajakPct / 100);
+      const total = setelahDiskon + pajak;
+
+      // Update tampilan
+      document.getElementById('displaySubtotal').textContent = formatRupiah(subtotalSewa);
+      document.getElementById('displayTambahan').textContent = formatRupiah(totalTambahan);
+      document.getElementById('displayDiskon').textContent = '- ' + formatRupiah(diskon);
+      document.getElementById('displayPajakPct').textContent = pajakPct;
+      document.getElementById('displayPajak').textContent = formatRupiah(pajak);
+      document.getElementById('displayTotal').textContent = formatRupiah(total);
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+    function formatTanggal(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    // =============================================
+    // Generate & Tampilkan Invoice
+    // =============================================
+    function generateInvoice() {
+      // Validasi minimal
+      const nama = document.getElementById('namaPenyewa').value.trim();
+      const merek = document.getElementById('merekKendaraan').value.trim();
+      const hargaHari = Number(document.getElementById('hargaHari').value) || 0;
+
+      if (!nama) { showToast('Nama penyewa wajib diisi', 'warning'); switchTab('penyewa'); return; }
+      if (!merek) { showToast('Merek / model kendaraan wajib diisi', 'warning'); switchTab('kendaraan'); return; }
+      if (hargaHari <= 0) { showToast('Harga sewa per hari wajib diisi', 'warning'); switchTab('sewa'); return; }
+
+      // Ambil semua data
+      const mulai = document.getElementById('tglMulai').value;
+      const selesai = document.getElementById('tglSelesai').value;
+      let hari = 0;
+      if (mulai && selesai) {
+        hari = Math.max(0, Math.ceil((new Date(selesai) - new Date(mulai)) / (1000 * 60 * 60 * 24)));
+      }
+
+      const subtotalSewa = hari * hargaHari;
+      const totalTambahan = biayaTambahanList.filter(b => b.jumlah > 0).reduce((s, b) => s + b.jumlah, 0);
+      const diskon = Math.max(0, Number(document.getElementById('diskon').value) || 0);
+      const pajakPct = Math.min(100, Math.max(0, Number(document.getElementById('pajak').value) || 0));
+      const setelahDiskon = Math.max(0, subtotalSewa + totalTambahan - diskon);
+      const pajak = Math.round(setelahDiskon * pajakPct / 100);
+      const total = setelahDiskon + pajak;
+
+      const statusBayar = document.getElementById('statusBayar').value;
+      const metodeBayar = document.getElementById('metodeBayar').value;
+
+      // Bangun HTML invoice
+      let biayaTambahanRows = '';
+      biayaTambahanList.filter(b => b.jumlah > 0).forEach(b => {
+        biayaTambahanRows += `<tr><td colspan="2" style="padding-left:28px;color:#666;">${b.nama}</td><td style="text-align:right;">1</td><td style="text-align:right;">${formatRupiah(b.jumlah)}</td><td style="text-align:right;font-weight:600;">${formatRupiah(b.jumlah)}</td></tr>`;
+      });
+
+      const statusBadge = statusBayar === 'Lunas'
+        ? '<span class="badge-terbayar">Lunas</span>'
+        : statusBayar === 'DP'
+          ? '<span class="badge-belum">DP / Uang Muka</span>'
+          : '<span class="badge-belum">Belum Lunas</span>';
+
+      const catatan = document.getElementById('catatan').value.trim();
+      const catatanKondisi = document.getElementById('catatanKondisi').value.trim();
+
+      const invoiceHTML = `
+        <div class="invoice-print" id="invoicePrintArea">
+          <!-- Header Invoice -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div>
+              <h1>INVOICE</h1>
+              <div class="subtitle">Sewa Kendaraan</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;font-size:14px;color:#1a1a2e;">${document.getElementById('noInvoice').value}</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">${formatTanggal(document.getElementById('tglInvoice').value)}</div>
+              <div style="margin-top:8px;">${statusBadge}</div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Info Penyewa & Perusahaan -->
+          <div style="display:flex;justify-content:space-between;gap:40px;margin-bottom:24px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:8px;">Ditagihkan Kepada</div>
+              <div style="font-weight:700;font-size:15px;color:#1a1a2e;">${nama}</div>
+              ${document.getElementById('perusahaan').value.trim() ? `<div style="font-size:13px;color:#555;margin-top:2px;">${document.getElementById('perusahaan').value.trim()}</div>` : ''}
+              <div style="font-size:12px;color:#666;margin-top:6px;line-height:1.6;">
+                ${document.getElementById('alamat').value.trim() || '-'}<br>
+                ${document.getElementById('noTelp').value.trim() ? 'Telp: ' + document.getElementById('noTelp').value.trim() : ''}
+                ${document.getElementById('email').value.trim() ? '<br>' + document.getElementById('email').value.trim() : ''}
+              </div>
+              ${document.getElementById('noKTP').value.trim() ? `<div style="font-size:11px;color:#999;margin-top:4px;">No. KTP: ${document.getElementById('noKTP').value.trim()}</div>` : ''}
+            </div>
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:8px;">Periode Sewa</div>
+              <div style="font-size:13px;color:#333;line-height:2;">
+                <strong>Mulai:</strong> ${formatTanggal(mulai)}<br>
+                <strong>Selesai:</strong> ${formatTanggal(selesai)}<br>
+                <strong>Durasi:</strong> ${hari} hari<br>
+                <strong>Metode Bayar:</strong> ${metodeBayar}
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Detail -->
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40%;">Item</th>
+                <th style="width:15%;text-align:center;">Qty</th>
+                <th style="width:20%;text-align:right;">Harga Satuan</th>
+                <th style="width:25%;text-align:right;">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Sewa ${document.getElementById('jenisKendaraan').value || 'Kendaraan'}</strong><br>
+                  <span style="font-size:11px;color:#888;">${merek} ${document.getElementById('noPolisi').value ? '• ' + document.getElementById('noPolisi').value.toUpperCase() : ''} ${document.getElementById('warnaKendaraan').value ? '• ' + document.getElementById('warnaKendaraan').value : ''}</span>
+                </td>
+                <td style="text-align:center;">${hari} hari</td>
+                <td style="text-align:right;">${formatRupiah(hargaHari)}</td>
+                <td style="text-align:right;font-weight:600;">${formatRupiah(subtotalSewa)}</td>
+              </tr>
+              ${biayaTambahanRows}
+            </tbody>
+          </table>
+
+          <!-- Total -->
+          <div class="total-section">
+            <table class="total-table" style="width:300px;">
+              <tr>
+                <td style="color:#666;">Subtotal</td>
+                <td style="text-align:right;">${formatRupiah(subtotalSewa + totalTambahan)}</td>
+              </tr>
+              ${diskon > 0 ? `<tr><td style="color:#c0392b;">Diskon</td><td style="text-align:right;color:#c0392b;">- ${formatRupiah(diskon)}</td></tr>` : ''}
+              ${pajakPct > 0 ? `<tr><td style="color:#666;">Pajak (${pajakPct}%)</td><td style="text-align:right;">${formatRupiah(pajak)}</td></tr>` : ''}
+              <tr>
+                <td style="padding-top:12px;">Total</td>
+                <td style="text-align:right;padding-top:12px;">${formatRupiah(total)}</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Terbilang -->
+          <div style="margin-top:20px;padding:12px 16px;background:#f9f9f9;border-radius:6px;border:1px dashed #ccc;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#999;">Terbilang:</span>
+            <span style="font-size:13px;font-style:italic;color:#444;margin-left:6px;">${terbilang(total)} rupiah</span>
+          </div>
+
+          <!-- Info Kendaraan -->
+          <div style="margin-top:24px;padding:16px;background:#fafafa;border:1px solid #eee;border-radius:6px;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:10px;">Detail Kendaraan</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:12px;color:#555;">
+              <div><strong>Jenis:</strong> ${document.getElementById('jenisKendaraan').value || '-'}</div>
+              <div><strong>Merek/Model:</strong> ${merek}</div>
+              <div><strong>No. Polisi:</strong> ${document.getElementById('noPolisi').value.toUpperCase() || '-'}</div>
+              <div><strong>Warna:</strong> ${document.getElementById('warnaKendaraan').value || '-'}</div>
+              <div><strong>No. Rangka:</strong> ${document.getElementById('noRangka').value || '-'}</div>
+              <div><strong>Kondisi Awal:</strong> ${document.getElementById('kondisiAwal').value}</div>
+              ${catatanKondisi ? `<div style="grid-column:1/-1;"><strong>Catatan Kondisi:</strong> ${catatanKondisi}</div>` : ''}
+            </div>
+          </div>
+
+          ${catatan ? `
+          <div style="margin-top:16px;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:#999;margin-bottom:6px;">Catatan</div>
+            <div style="font-size:12px;color:#555;line-height:1.7;white-space:pre-wrap;">${catatan}</div>
+          </div>` : ''}
+
+          <!-- Tanda tangan -->
+          <div style="margin-top:40px;display:flex;justify-content:space-between;gap:40px;">
+            <div style="text-align:center;width:45%;">
+              <div style="font-size:12px;color:#888;margin-bottom:60px;">Pihak Penyewa</div>
+              <div style="border-top:1px solid #ccc;padding-top:8px;font-size:13px;font-weight:600;color:#333;">${nama}</div>
+            </div>
+            <div style="text-align:center;width:45%;">
+              <div style="font-size:12px;color:#888;margin-bottom:60px;">Pihak Penyewa Kendaraan</div>
+              <div style="border-top:1px solid #ccc;padding-top:8px;font-size:13px;font-weight:600;color:#333;">____________________</div>
+            </div>
+          </div>
+
+          <div class="footer-note">
+            Invoice ini dibuat secara otomatis oleh sistem RentInvoice. Harap simpan invoice ini sebagai bukti transaksi sewa kendaraan.
+            Segala sengketa akan diselesaikan secara musyawarah mufakat. Jika terjadi kerusakan kendaraan di luar kondisi awal,
+            penyewa bertanggung jawab atas biaya perbaikan sesuai kesepakatan.
+          </div>
+        </div>
+      `;
+
+      // Tampilkan di modal
+      document.getElementById('invoiceContent').innerHTML = invoiceHTML;
+      document.getElementById('modalInvoice').classList.add('open');
+      showToast('Invoice berhasil dibuat', 'success');
+    }
+
+    // =============================================
+    // Fungsi Terbilang (konversi angka ke kata)
+    // =============================================
+    function terbilang(n) {
+      if (n === 0) return 'nol';
+      const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+      const belasan = ['sepuluh', 'sebelas', 'dua belas', 'tiga belas', 'empat belas', 'lima belas', 'enam belas', 'tujuh belas', 'delapan belas', 'sembilan belas'];
+
+      function convert(num) {
+        if (num === 0) return '';
+        if (num < 10) return satuan[num];
+        if (num < 20) return belasan[num - 10];
+        if (num < 100) {
+          const s = Math.floor(num / 10);
+          const r = num % 10;
+          return satuan[s] + ' puluh' + (r ? ' ' + satuan[r] : '');
+        }
+        if (num < 200) return 'seratus' + (num % 100 ? ' ' + convert(num % 100) : '');
+        if (num < 1000) {
+          const s = Math.floor(num / 100);
+          const r = num % 100;
+          return satuan[s] + ' ratus' + (r ? ' ' + convert(r) : '');
+        }
+        if (num < 2000) return 'seribu' + (num % 1000 ? ' ' + convert(num % 1000) : '');
+        if (num < 1000000) {
+          const s = Math.floor(num / 1000);
+          const r = num % 1000;
+          return convert(s) + ' ribu' + (r ? ' ' + convert(r) : '');
+        }
+        if (num < 1000000000) {
+          const s = Math.floor(num / 1000000);
+          const r = num % 1000000;
+          return convert(s) + ' juta' + (r ? ' ' + convert(r) : '');
+        }
+        if (num < 1000000000000) {
+          const s = Math.floor(num / 1000000000);
+          const r = num % 1000000000;
+          return convert(s) + ' miliar' + (r ? ' ' + convert(r) : '');
+        }
+        return String(num);
+      }
+
+      return convert(Math.floor(n));
+    }
+
+    // =============================================
+    // Cetak Invoice
+    // =============================================
+    function cetakInvoice() {
+      const printZone = document.getElementById('printZone');
+      printZone.innerHTML = document.getElementById('invoicePrintArea').outerHTML;
+      printZone.style.display = 'block';
+      window.print();
+      // Kembalikan setelah cetak
+      setTimeout(() => { printZone.style.display = 'none'; }, 500);
+    }
+
+    // =============================================
+    // Modal
+    // =============================================
+    function closeModal() {
+      document.getElementById('modalInvoice').classList.remove('open');
+    }
+    // Tutup modal jika klik di luar konten
+    document.getElementById('modalInvoice').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    // Tutup dengan Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // =============================================
+    // Reset Form
+    // =============================================
+    function resetForm() {
+      // Reset semua input
+      document.querySelectorAll('.form-input').forEach(input => {
+        if (input.tagName === 'SELECT') {
+          input.selectedIndex = 0;
+        } else if (input.type === 'number' && input.id === 'diskon') {
+          input.value = 0;
+        } else if (input.type === 'number' && input.id === 'pajak') {
+          input.value = 0;
+        } else if (input.readOnly) {
+          // Skip readonly fields yang di-set otomatis
+        } else {
+          input.value = '';
+        }
+      });
+      // Reset biaya tambahan
+      biayaTambahanList = [];
+      nomorUrutTambahan = 0;
+      renderBiayaTambahan();
+
+      // Regenerasi nomor invoice & tanggal
+      const today = new Date();
+      const todayStr = today.toISOString().split('T')[0];
+      document.getElementById('tglInvoice').value = todayStr;
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('noInvoice').value = `INV-${todayStr.replace(/-/g,'')}-${rand}`;
+
+      // Reset kalkulasi
+      hitungSubtotal();
+      switchTab('penyewa');
+      showToast('Form berhasil direset', 'success');
+    }
+
+    // =============================================
+    // Toast Notifikasi
+    // =============================================
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMsg');
+      text.textContent = msg;
+      if (type === 'success') {
+        icon.className = 'fas fa-check-circle';
+        icon.style.color = 'var(--success)';
+      } else if (type === 'warning') {
+        icon.className = 'fas fa-exclamation-triangle';
+        icon.style.color = 'var(--accent)';
+      } else {
+        icon.className = 'fas fa-info-circle';
+        icon.style.color = 'var(--fg-muted)';
+      }
+      toast.classList.add('show');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Inisialisasi kalkulasi
+    hitungSubtotal();
+  </script>
+</body>
+</html>
